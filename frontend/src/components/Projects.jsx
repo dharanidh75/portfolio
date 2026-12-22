@@ -1,43 +1,5 @@
 import { useEffect, useRef } from "react";
-
-const PROJECTS = [
-  {
-    num: "01",
-    year: "2026",
-    title: "SIA",
-    fullTitle: "Self-Improving Agentic Learning Platform",
-    desc: "An AI-powered adaptive learning platform where a multi-agent system acts as curriculum designer, personal tutor, and live code demonstrator. Features a LangGraph state machine orchestrating a Researcher, Tutor, and Developer agent — each with independent token budgets — plus a contextual industry news feed filtered to the user's active roadmap phase.",
-    tags: ["LangGraph", "Multi-Agent AI", "RAG", "FastAPI", "React + Vite", "NVIDIA NIM", "ChromaDB", "Redis", "MySQL", "SSE"],
-    link: "https://github.com/dharanidh75",
-  },
-  {
-    num: "02",
-    year: "2025",
-    title: "ResHub",
-    fullTitle: "AI Research Workspace",
-    desc: "An AI-powered research workspace with per-project RAG chatbots, multi-agent orchestration via LangGraph, vector DB resource ingestion, task management, and notes — all within an isolated, context-aware AI workspace per project.",
-    tags: ["LangGraph", "RAG", "Vector DB", "Agentic AI", "FastAPI", "React.js"],
-    link: "https://github.com/dharanidh75/RESHUB",
-  },
-  {
-    num: "03",
-    year: "2024",
-    title: "TeamCodeX",
-    fullTitle: "Collaborative Developer Platform",
-    desc: "A collaborative developer platform where teams form groups, assign tasks through a TL-managed system, and track progress via interactive graphs. Features team analytics, contribution views, and role-based workflows.",
-    tags: ["React.js", "FastAPI", "MySQL", "Python", "Graph UI"],
-    link: "https://github.com/dharanidh75",
-  },
-  {
-    num: "04",
-    year: "2024",
-    title: "PDF RAG Assistant",
-    fullTitle: "Document Intelligence Tool",
-    desc: "A document intelligence tool that ingests PDFs into a vector database and enables natural language Q&A using a retrieval-augmented generation pipeline with source-grounded, hallucination-resistant responses.",
-    tags: ["RAG", "Vector DB", "Python", "LLM", "FastAPI"],
-    link: "https://github.com/dharanidh75/RAG-PDF-ASSISTANT-1-",
-  },
-];
+import { FEATURED_PROJECTS } from "../data/portfolioData";
 
 export default function Projects() {
   const rowsRef = useRef([]);
@@ -65,45 +27,114 @@ export default function Projects() {
         ref={(el) => (rowsRef.current[0] = el)}
       >
         <div className="section-header">
-          <span className="section-counter">02 /</span>
+          <span className="section-counter">03 /</span>
           <h2 className="section-title">Selected Work</h2>
-          <span className="section-meta">04 projects</span>
+          <span className="section-meta">{String(FEATURED_PROJECTS.length).padStart(2, "0")} featured projects</span>
         </div>
       </div>
 
-      <div className="project-list">
-        {PROJECTS.map((p, i) => (
-          <div
+      <div className="project-list" role="feed" aria-label="Featured Projects">
+        {FEATURED_PROJECTS.map((p, i) => (
+          <article
             key={p.num}
             className="project-row fade-in"
             ref={(el) => (rowsRef.current[i + 1] = el)}
             style={{ transitionDelay: `${i * 0.08}s` }}
           >
-            <div>
+            <div className="proj-meta">
               <div className="proj-num">{p.num}</div>
-              <div className="proj-year">{p.year}</div>
+              {p.year && <div className="proj-year">{p.year}</div>}
             </div>
 
-            <div>
-              <div className="proj-title">{p.title}</div>
+            <div className="proj-content">
+              <div className="proj-heading-wrap">
+                <h3 className="proj-title">{p.title}</h3>
+                {(p.subtitle || p.fullTitle) && (
+                  <span className="proj-subtitle">{p.subtitle || p.fullTitle}</span>
+                )}
+              </div>
+
+              {(p.badge || p.hackathonChip) && (
+                <div className="proj-badge-row">
+                  {p.badge && <span className="proj-badge">{p.badge}</span>}
+                  {p.hackathonChip && (
+                    <span className="proj-hackathon-chip">
+                      <span className="proj-hackathon-label">Hackathon:</span> {p.hackathonChip}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {p.role && (
+                <div className="proj-role-line">
+                  <span className="proj-role-badge">My role: {p.role}</span>
+                </div>
+              )}
+
               <p className="proj-desc">{p.desc}</p>
+
+              {p.highlights && p.highlights.length > 0 && (
+                <ul className="proj-highlights">
+                  {p.highlights.map((item, idx) => (
+                    <li key={idx} className="proj-highlight-item">
+                      <span className="proj-highlight-marker" aria-hidden="true">•</span>
+                      <span className="proj-highlight-text">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {p.privacyNote && (
+                <p className="proj-privacy-note">
+                  <span className="proj-privacy-tag" aria-hidden="true">🔒 Privacy Architecture:</span> {p.privacyNote}
+                </p>
+              )}
             </div>
 
-            <div className="proj-tags">
-              {p.tags.map((tag) => (
-                <span className="proj-tag" key={tag}>{tag}</span>
-              ))}
-            </div>
+            <div className="proj-right-col">
+              <div className="proj-tags" aria-label="Technologies used">
+                {p.tags.map((tag) => (
+                  <span className="proj-tag" key={tag}>{tag}</span>
+                ))}
+              </div>
 
-            <a
-              className="proj-link"
-              href={p.link}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub ↗
-            </a>
-          </div>
+              <div className="proj-actions">
+                {p.repoUrl && (
+                  <a
+                    className="proj-link"
+                    href={p.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`View ${p.title} repository on GitHub (opens in new tab)`}
+                  >
+                    Repo ↗
+                  </a>
+                )}
+                {p.liveUrl && (
+                  <a
+                    className="proj-link proj-link-live"
+                    href={p.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`View ${p.title} live demonstration (opens in new tab)`}
+                  >
+                    Live ↗
+                  </a>
+                )}
+                {p.blogUrl && (
+                  <a
+                    className="proj-link proj-link-post"
+                    href={p.blogUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Read ${p.title} writeup on DEV.to (opens in new tab)`}
+                  >
+                    Read the post ↗
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
         ))}
       </div>
     </section>

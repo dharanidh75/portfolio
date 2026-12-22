@@ -8,8 +8,19 @@ export default function Cursor() {
   useEffect(() => {
     let mx = 0, my = 0, rx = 0, ry = 0;
     let raf;
+    let hasMoved = false;
 
-    const onMove = (e) => { mx = e.clientX; my = e.clientY; };
+    const onMove = (e) => {
+      mx = e.clientX;
+      my = e.clientY;
+      if (!hasMoved) {
+        hasMoved = true;
+        rx = mx;
+        ry = my;
+        if (dotRef.current)  dotRef.current.style.opacity = "1";
+        if (ringRef.current) ringRef.current.style.opacity = "1";
+      }
+    };
 
     const animate = () => {
       rx += (mx - rx) * 0.12;
@@ -21,16 +32,23 @@ export default function Cursor() {
 
     const onEnter = (e) => { if (e.target.closest("a, button")) setExpanded(true); };
     const onLeave = (e) => { if (e.target.closest("a, button")) setExpanded(false); };
+    const onWindowLeave = () => {
+      if (dotRef.current)  dotRef.current.style.opacity = "0";
+      if (ringRef.current) ringRef.current.style.opacity = "0";
+      hasMoved = false;
+    };
 
-    document.addEventListener("mousemove", onMove);
+    document.addEventListener("mousemove", onMove, { passive: true });
     document.addEventListener("mouseover", onEnter);
     document.addEventListener("mouseout",  onLeave);
+    document.addEventListener("mouseleave", onWindowLeave);
     raf = requestAnimationFrame(animate);
 
     return () => {
       document.removeEventListener("mousemove", onMove);
       document.removeEventListener("mouseover", onEnter);
       document.removeEventListener("mouseout",  onLeave);
+      document.removeEventListener("mouseleave", onWindowLeave);
       cancelAnimationFrame(raf);
     };
   }, []);
